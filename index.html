@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unicode转义还原工具</title>
+    <link href="https://lf9-cdn-tos.bytecdntp.com/cdn/expire-1-M/twitter-bootstrap/4.6.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://lf26-cdn-tos.bytecdntp.com/cdn/expire-1-M/font-awesome/5.15.3/css/all.min.css" rel="stylesheet">
+    <script src="https://lf26-cdn-tos.bytecdntp.com/cdn/expire-1-M/jquery/3.6.0/jquery.min.js"></script>
+    <style>
+        .container {
+            max-width: 1000px;
+            margin-top: 30px;
+        }
+        .card {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        .card-header {
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+            font-weight: bold;
+        }
+        .btn-primary {
+            background-color: #007bff;
+        }
+        textarea {
+            font-family: monospace;
+            font-size: 14px;
+        }
+        .result-area {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 15px;
+            min-height: 150px;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .nav-tabs .nav-link.active {
+            font-weight: bold;
+            background-color: #f8f9fa;
+        }
+        .example-link {
+            cursor: pointer;
+            color: #007bff;
+            text-decoration: underline;
+        }
+        .instructions {
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+.__ks_hide * {
+    visibility: hidden !important;
+}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="text-center mb-4">Unicode转义序列转换工具</h1>
+        
+        <ul class="nav nav-tabs mb-4" id="myTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <a class="nav-link active" id="unicode-to-chinese-tab" data-toggle="tab" href="#unicode-to-chinese" role="tab">Unicode转中文</a>
+            </li>
+            <li class="nav-item __ks_hide" role="presentation">
+                <a class="nav-link" id="chinese-to-unicode-tab" data-toggle="tab" href="#chinese-to-unicode" role="tab">中文转Unicode</a>
+            </li>
+        </ul>
+        
+        <div class="tab-content" id="myTabContent">
+            <!-- Unicode转中文 -->
+            <div class="tab-pane fade show active" id="unicode-to-chinese" role="tabpanel">
+                <div class="card">
+                    <div class="card-header">
+                        Unicode转义序列转换为中文字符
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label for="unicodeInput">输入含有Unicode转义的文本：</label>
+                            <textarea class="form-control" id="unicodeInput" rows="6" placeholder="例如：\u4f60\u597d\uff0c\u4e16\u754c\uff01"></textarea>
+                            <small class="form-text text-muted instructions">
+                                支持格式: \u4e2d\u6587, \\u4e2d\\u6587, %u4E2D%u6587, U+4E2DU+6587
+                                <span class="example-link ml-2" data-example="unicode">插入示例</span>
+                            </small>
+                        </div>
+
+                        <div class="form-group text-center mt-3">
+                            <button id="convertBtn" class="btn btn-primary px-5">转换</button>
+                            <button id="clearBtn" class="btn btn-secondary px-5 ml-2">清空</button>
+                        </div>
+
+                        <div class="form-group mt-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <label>转换结果：</label>
+                                <button id="copyResultBtn" class="btn btn-sm btn-outline-secondary">
+                                    <i class="fas fa-copy"></i> 复制
+                                </button>
+                            </div>
+                            <div id="resultOutput" class="result-area mt-2"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 中文转Unicode -->
+            <div class="tab-pane fade" id="chinese-to-unicode" role="tabpanel">
+                <div class="card">
+                    <div class="card-header">
+                        中文字符转换为Unicode转义序列
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label for="chineseInput">输入中文字符：</label>
+                            <textarea class="form-control" id="chineseInput" rows="6" placeholder="例如：你好，世界！"></textarea>
+                            <small class="form-text text-muted instructions">
+                                <span class="example-link" data-example="chinese">插入示例</span>
+                            </small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>输出格式：</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="outputFormat" id="format1" value="js" checked>
+                                <label class="form-check-label" for="format1">
+                                    JavaScript格式 (\u4e2d\u6587)
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="outputFormat" id="format2" value="double">
+                                <label class="form-check-label" for="format2">
+                                    双反斜杠格式 (\\u4e2d\\u6587)
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="outputFormat" id="format3" value="percent">
+                                <label class="form-check-label" for="format3">
+                                    URL格式 (%u4E2D%u6587)
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="outputFormat" id="format4" value="plus">
+                                <label class="form-check-label" for="format4">
+                                    U+格式 (U+4E2D U+6587)
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group text-center mt-3">
+                            <button id="convertToUnicodeBtn" class="btn btn-primary px-5">转换</button>
+                            <button id="clearUnicodeBtn" class="btn btn-secondary px-5 ml-2">清空</button>
+                        </div>
+
+                        <div class="form-group mt-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <label>转换结果：</label>
+                                <button id="copyUnicodeResultBtn" class="btn btn-sm btn-outline-secondary">
+                                    <i class="fas fa-copy"></i> 复制
+                                </button>
+                            </div>
+                            <div id="unicodeResultOutput" class="result-area mt-2"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                使用说明
+            </div>
+            <div class="card-body">
+                <h5>Unicode转中文功能：</h5>
+                <ul>
+                    <li>将Unicode转义序列转换为中文字符</li>
+                    <li>支持多种格式：\u4e2d, \\u4e2d, %u4E2D, U+4E2D</li>
+                    <li>可以处理混合格式的输入</li>
+                </ul>
+                
+                <h5>中文转Unicode功能：</h5>
+                <ul>
+                    <li>将中文字符转换为Unicode转义序列</li>
+                    <li>支持多种输出格式选择</li>
+                    <li>可以一次性转换大量文本</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            // Unicode转义还原函数 - 增强版
+            function unicodeToChinese(unicodeStr) {
+                // 处理多种格式的Unicode转义序列
+                return unicodeStr.replace(/(\\\\u[0-9a-fA-F]{4}|\\u[0-9a-fA-F]{4}|%u[0-9a-fA-F]{4}|U\+[0-9a-fA-F]{4})/g, function(match) {
+                    // 提取十六进制代码点
+                    let hexCode;
+                    if (match.startsWith('\\\\u')) {
+                        hexCode = match.substring(3);
+                    } else if (match.startsWith('\\u')) {
+                        hexCode = match.substring(2);
+                    } else if (match.startsWith('%u')) {
+                        hexCode = match.substring(2);
+                    } else if (match.startsWith('U+')) {
+                        hexCode = match.substring(2);
+                    }
+                    
+                    // 将十六进制转换为字符
+                    return String.fromCharCode(parseInt(hexCode, 16));
+                });
+            }
+
+            // 中文转Unicode函数
+            function chineseToUnicode(chineseStr, format) {
+                let result = '';
+                for (let i = 0; i < chineseStr.length; i++) {
+                    const code = chineseStr.charCodeAt(i);
+                    if (code > 127) { // 非ASCII字符
+                        switch(format) {
+                            case 'js':
+                                result += '\\u' + code.toString(16).toLowerCase();
+                                break;
+                            case 'double':
+                                result += '\\\\u' + code.toString(16).toLowerCase();
+                                break;
+                            case 'percent':
+                                result += '%u' + code.toString(16).toUpperCase();
+                                break;
+                            case 'plus':
+                                result += 'U+' + code.toString(16).toUpperCase() + ' ';
+                                break;
+                            default:
+                                result += '\\u' + code.toString(16).toLowerCase();
+                        }
+                    } else {
+                        result += chineseStr[i]; // ASCII字符直接保留
+                    }
+                }
+                return result;
+            }
+
+            // 复制到剪贴板函数
+            function copyToClipboard(text) {
+                navigator.clipboard.writeText(text).then(function() {
+                    alert('复制成功！');
+                }).catch(function(err) {
+                    alert('复制失败: ' + err);
+                });
+            }
+
+            // 转换按钮点击事件 - Unicode转中文
+            $('#convertBtn').on('click', function() {
+                var inputText = $('#unicodeInput').val().trim();
+                if (!inputText) {
+                    alert('请输入含有Unicode转义的文本！');
+                    return;
+                }
+
+                try {
+                    // 还原Unicode转义
+                    var convertedText = unicodeToChinese(inputText);
+                    $('#resultOutput').text(convertedText);
+                } catch (error) {
+                    alert('转换出错：' + error.message);
+                }
+            });
+
+            // 转换按钮点击事件 - 中文转Unicode
+            $('#convertToUnicodeBtn').on('click', function() {
+                var inputText = $('#chineseInput').val().trim();
+                if (!inputText) {
+                    alert('请输入中文字符！');
+                    return;
+                }
+
+                try {
+                    // 获取选择的输出格式
+                    const format = $('input[name="outputFormat"]:checked').val();
+                    // 转换为Unicode
+                    var convertedText = chineseToUnicode(inputText, format);
+                    $('#unicodeResultOutput').text(convertedText);
+                } catch (error) {
+                    alert('转换出错：' + error.message);
+                }
+            });
+
+            // 清空按钮点击事件 - Unicode转中文
+            $('#clearBtn').on('click', function() {
+                $('#unicodeInput').val('');
+                $('#resultOutput').text('');
+            });
+
+            // 清空按钮点击事件 - 中文转Unicode
+            $('#clearUnicodeBtn').on('click', function() {
+                $('#chineseInput').val('');
+                $('#unicodeResultOutput').text('');
+            });
+
+            // 复制结果按钮 - Unicode转中文
+            $('#copyResultBtn').on('click', function() {
+                copyToClipboard($('#resultOutput').text());
+            });
+
+            // 复制结果按钮 - 中文转Unicode
+            $('#copyUnicodeResultBtn').on('click', function() {
+                copyToClipboard($('#unicodeResultOutput').text());
+            });
+
+            // 示例链接点击事件
+            $('.example-link').on('click', function() {
+                const exampleType = $(this).data('example');
+                
+                if (exampleType === 'unicode') {
+                    $('#unicodeInput').val('\\u4f60\\u597d\\uff0c\\u4e16\\u754c\\uff01\\n\\\\u8fd9\\\\u662f\\\\u53cc\\\\u53cd\\\\u659c\\\\u6760\\\\u683c\\\\u5f0f\\n%u8FD9%u662F%u767E%u5206%u6BD4%u683C%u5F0F\\nU+8FD9U+662FU+52A0U+683CU+5F0F');
+                } else if (exampleType === 'chinese') {
+                    $('#chineseInput').val('你好，世界！这是一个Unicode转换示例。');
+                }
+            });
+
+            // 初始化示例
+            $('#unicodeInput').val('\\u4f60\\u597d\\uff0c\\u8fd9\\u662f\\u4e00\\u4e2a\\u7b80\\u5355\\u793a\\u4f8b\\u3002');
+        });
+    </script>
+    <script src="https://lf6-cdn-tos.bytecdntp.com/cdn/expire-1-M/bootstrap/4.6.0/js/bootstrap.min.js"></script>
+</body>
+</html>
